@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImageFlow - Clean Image Management</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-images"></i>
+                <span>ImageFlow</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active">
+                    <i class="fas fa-th"></i>
+                    <span>Gallery</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-clock"></i>
+                    <span>Recent</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-star"></i>
+                    <span>Favorites</span>
+                </a>
+            </nav>
+
+            <div class="storage-info">
+                <div class="storage-header">
+                    <span>Storage</span>
+                    <span class="storage-used" id="storageUsed">0 MB / 100 MB</span>
+                </div>
+                <div class="storage-bar">
+                    <div class="storage-fill" id="storageFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="user-profile">
+                <img src="https://ui-avatars.com/api/?name=User&background=4361ee&color=fff" alt="User">
+                <div class="user-info">
+                    <span class="user-name">Admin User</span>
+                    <span class="user-email">admin@example.com</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search images..." id="searchInput">
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="showUploadModal()">
+                        <i class="fas fa-plus"></i>
+                        <span>Upload</span>
+                    </button>
+                    <button class="btn btn-outline" onclick="loadImages()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Quick Upload Options -->
+            <div class="upload-options">
+                <div class="option-card" onclick="showUploadModal('single')">
+                    <i class="fas fa-file-image"></i>
+                    <div>
+                        <h4>Single Upload</h4>
+                        <p>Upload one image</p>
+                    </div>
+                </div>
+                <div class="option-card" onclick="showUploadModal('bulk')">
+                    <i class="fas fa-layer-group"></i>
+                    <div>
+                        <h4>Bulk Upload</h4>
+                        <p>Upload multiple images</p>
+                    </div>
+                </div>
+                <div class="option-card" onclick="document.getElementById('folderInput').click()">
+                    <i class="fas fa-folder-open"></i>
+                    <div>
+                        <h4>From Folder</h4>
+                        <p>Select entire folder</p>
+                    </div>
+                    <input type="file" id="folderInput" webkitdirectory directory multiple style="display: none;">
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-images"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="totalImages">0</span>
+                        <span class="stat-label">Total Images</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="totalSize">0 MB</span>
+                        <span class="stat-label">Total Size</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="todayUploads">0</span>
+                        <span class="stat-label">Today's Uploads</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="favorites">0</span>
+                        <span class="stat-label">Favorites</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Modal -->
+            <div id="uploadModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 id="modalTitle">Upload Images</h2>
+                        <button class="close-btn" onclick="closeModal()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="modal-body">
+                        <div class="upload-area" id="dropArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Drag & Drop Files Here</h3>
+                            <p>JPEG, PNG, GIF, WEBP (Max 10MB each)</p>
+                            <button class="btn btn-outline" onclick="document.getElementById('fileInput').click()">
+                                <i class="fas fa-folder-open"></i>
+                                Browse Files
+                            </button>
+                            <input type="file" id="fileInput" multiple accept="image/*" style="display: none;">
+                        </div>
+
+                        <div id="previewSection" class="preview-section" style="display: none;">
+                            <div class="preview-header">
+                                <h4>Selected Files</h4>
+                                <span class="file-count" id="fileCount">0 files</span>
+                            </div>
+                            <div class="preview-grid" id="previewArea"></div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <div class="footer-info">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Max 20 files</span>
+                        </div>
+                        <div class="footer-actions">
+                            <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                            <button class="btn btn-primary" onclick="uploadFiles()">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                Upload
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Toast -->
+            <div id="progressToast" class="toast" style="display: none;">
+                <div class="toast-content">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>Uploading...</span>
+                </div>
+                <div class="toast-progress">
+                    <div class="toast-progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <!-- Image Gallery -->
+            <div class="gallery-container">
+                <div class="gallery-header">
+                    <h3>Image Gallery</h3>
+                    <div class="gallery-filters">
+                        <select class="filter-select" id="filterSelect">
+                            <option value="all">All Images</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="gallery" class="gallery grid-view">
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>Loading your images...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
